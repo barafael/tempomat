@@ -17,13 +17,18 @@
 :root{color-scheme:dark;--bg:#0a0f1a;--panel:#111827;--ink:#e8edf5;--dim:#8a97ad;--needle:#ff3b30;--ok:#34c759;--warn:#ffb020;--bad:#ff3b30;--line:#253147}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='0%25' r='80%25'%3E%3Cstop offset='0' stop-color='%23192a4a'/%3E%3Cstop offset='1' stop-color='%230a0f1a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Cg stroke='%23ffffff' stroke-opacity='.05' stroke-width='2' fill='none'%3E%3Cpath d='M600 380 L-200 800M600 380 L1400 800M600 380 L350 800M600 380 L850 800'/%3E%3Cpath d='M600 380 L600 800' stroke-dasharray='30 40' stroke-opacity='.08' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat fixed;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+#plot{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#plot .t{stroke:#6ea8ff}#plot .d{stroke:#ffb020}
+#plot path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;opacity:.45}
+#plot path.area{stroke:none;opacity:.08}#plot .t.area{fill:#6ea8ff}#plot .d.area{fill:#ffb020}
+#plot text{font:600 13px Barlow,sans-serif;opacity:.6}#plot text.t{fill:#6ea8ff}#plot text.d{fill:#ffb020}
+main{position:relative;max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:clamp(12px,3vw,28px)}
 h1{font:700 clamp(32px,6vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em}
 header p{margin:0;color:var(--dim)}
 kbd{font:600 13px/1 Barlow,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 6px;color:var(--ink)}
 .cluster{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(12px,3vw,32px);align-items:end}
-.gauge{background:linear-gradient(#151e30,#0d1422);border:1px solid var(--line);border-radius:28px;padding:clamp(10px,2vw,20px);box-shadow:0 20px 50px #0008,inset 0 1px #ffffff12}
+.gauge{background:linear-gradient(#151e30d9,#0d1422d9);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid var(--line);border-radius:28px;padding:clamp(10px,2vw,20px);box-shadow:0 20px 50px #0008,inset 0 1px #ffffff12}
 .gauge svg{display:block;width:100%;height:auto}
 .readout{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:-8px}
 .num{font:700 clamp(40px,7vw,64px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
@@ -41,7 +46,7 @@ button:focus-visible{outline:3px solid #6ea8ff;outline-offset:3px}
 #tap{flex:1;min-height:clamp(96px,16vw,140px);background:linear-gradient(#1b2740,#121a2b);border:1px solid var(--line);font:700 clamp(24px,4vw,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .25s,border-color .25s}
 #tap small{display:block;font:400 15px Barlow,sans-serif;color:var(--dim);margin-top:8px;letter-spacing:0}
 #tap.beat{background:#2a3d63;border-color:#6ea8ff;transition:none}
-#reset{min-width:96px;background:transparent;border:1px solid var(--line);color:var(--dim)}
+#reset{min-width:96px;background:#0d1422d9;border:1px solid var(--line);color:var(--dim)}
 #reset:hover{color:var(--ink)}
 footer{margin-top:24px;color:var(--dim);font-size:14px;max-width:70ch}
 @media(max-width:600px){.cluster{grid-template-columns:minmax(0,1fr)}.controls{position:sticky;bottom:0;margin-inline:-16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0a0f1a00,#0a0f1a 30%)}#reset{min-width:80px}}
@@ -49,6 +54,7 @@ footer{margin-top:24px;color:var(--dim);font-size:14px;max-width:70ch}
 </style>
 </head>
 <body>
+<svg id="plot" aria-hidden="true"></svg>
 <main>
   <header>
     <h1>Tempomat</h1>
@@ -116,6 +122,40 @@ footer{margin-top:24px;color:var(--dim);font-size:14px;max-width:70ch}
   const $ = id => document.getElementById(id);
   const tap = $('tap');
   let taps = [], idleTimer = 0;
+  const HIST = 64, hist = []; // {bpm, sd} per tap; null marks a pause
+
+  const plot = $('plot');
+  function drawPlot() {
+    const W = plot.clientWidth, H = plot.clientHeight;
+    const pts = hist.slice(-HIST);
+    if (!pts.some(p => p)) { plot.innerHTML = ''; return; }
+    const top = H * 0.12, bot = H * 0.94, x = i => W * (0.02 + 0.96 * i / (HIST - 1));
+    const bpms = pts.filter(p => p).map(p => p.bpm);
+    const lo = Math.max(0, Math.min(...bpms) - 20), hi = Math.max(...bpms) + 20;
+    const sdMax = Math.max(80, ...pts.filter(p => p && p.sd != null).map(p => p.sd));
+    const yT = v => bot - (bot - top) * (v - lo) / (hi - lo);
+    const yD = v => bot - (bot - top) * 0.6 * v / sdMax; // jitter lives in the lower part
+    const series = (key, y) => {
+      let line = '', area = '', run = [], last = null;
+      const flush = () => {
+        if (run.length) {
+          line += 'M' + run.map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join('L');
+          area += `M${run[0][0].toFixed(1)} ${bot}L` + run.map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join('L') + `L${run[run.length - 1][0].toFixed(1)} ${bot}Z`;
+        }
+        run = [];
+      };
+      pts.forEach((p, i) => { if (p && p[key] != null) { run.push([x(i), y(p[key])]); last = last || run[0]; } else flush(); });
+      flush();
+      return { line, area, last };
+    };
+    const t = series('bpm', yT), d = series('sd', yD);
+    let s = `<path class="t area" d="${t.area}"/><path class="d area" d="${d.area}"/><path class="t" d="${t.line}"/><path class="d" d="${d.line}"/>`;
+    const tag = (o, cls, txt) => o.last ? `<text class="${cls}" x="${o.last[0]}" y="${o.last[1] - 10}">${txt}</text>` : '';
+    s += tag(t, 't', 'tempo') + tag(d, 'd', 'jitter');
+    plot.innerHTML = s;
+  }
+  const plotRO = new ResizeObserver(drawPlot);
+  plotRO.observe(plot);
 
   const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
   const sdev = xs => { const m = mean(xs); return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1)); };
@@ -124,6 +164,7 @@ footer{margin-top:24px;color:var(--dim);font-size:14px;max-width:70ch}
     const iv = taps.slice(1).map((t, i) => t - taps[i]);
     const n = taps.length;
     $('tap-sub').textContent = n === 0 ? 'Tap at least 3 times' : `${n} tap${n > 1 ? 's' : ''}${n < 3 ? ' · keep going' : ''}`;
+    drawPlot();
     if (iv.length === 0) {
       setBpm(0); setSd(0);
       $('bpm').textContent = '–'; $('sd').textContent = '–';
@@ -144,9 +185,14 @@ footer{margin-top:24px;color:var(--dim);font-size:14px;max-width:70ch}
   }
 
   function onTap(t) {
-    if (taps.length && t - taps[taps.length - 1] > IDLE) taps = [];
+    if (taps.length && t - taps[taps.length - 1] > IDLE) { taps = []; if (hist.length && hist[hist.length - 1]) hist.push(null); }
     taps.push(t);
     if (taps.length > WINDOW + 1) taps.shift();
+    if (taps.length > 1) {
+      const iv = taps.slice(1).map((v, i) => v - taps[i]);
+      hist.push({ bpm: 60000 / mean(iv), sd: iv.length > 1 ? sdev(iv) : null });
+      if (hist.length > HIST) hist.shift();
+    }
     render();
     tap.classList.add('beat');
     requestAnimationFrame(() => requestAnimationFrame(() => tap.classList.remove('beat')));
@@ -154,7 +200,7 @@ footer{margin-top:24px;color:var(--dim);font-size:14px;max-width:70ch}
     idleTimer = setTimeout(() => { if (taps.length > 1) $('tap-sub').textContent = 'Paused · next tap starts over'; }, IDLE);
   }
 
-  function reset() { taps = []; clearTimeout(idleTimer); render(); }
+  function reset() { taps = []; hist.length = 0; clearTimeout(idleTimer); render(); }
 
   // pointerdown fires on press (not release) and works for mouse, touch and pen.
   tap.addEventListener('pointerdown', e => { if (e.button === 0) onTap(e.timeStamp); });
