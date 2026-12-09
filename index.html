@@ -14,26 +14,27 @@
    PICTURE: two SVG gauges, tachometer for BPM, small dial for steadiness
    COLOUR/TYPE: deep blue-black cluster, white ticks, signal-red needle; Barlow Condensed numerals
    LAYOUT: title, gauges side by side (stacked on phones), readouts, one wide tap pad */
-:root{--u:min(1px,calc(100dvh / 760),calc(100vw / 360));color-scheme:dark;--bg:#0a0f1a;--panel:#111827;--ink:#e8edf5;--dim:#8a97ad;--needle:#ff3b30;--ok:#34c759;--warn:#ffb020;--bad:#ff3b30;--line:#253147}
+:root{--u:min(1px,calc(100vh / 760),calc(100vw / 360));color-scheme:dark;--bg:#0a0f1a;--panel:#111827;--ink:#e8edf5;--dim:#8a97ad;--needle:#ff3b30;--ok:#34c759;--warn:#ffb020;--bad:#ff3b30;--line:#253147}
 *{box-sizing:border-box;min-width:0}
-html{height:100%}body{margin:0;height:100dvh;overflow:hidden;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='0%25' r='80%25'%3E%3Cstop offset='0' stop-color='%23192a4a'/%3E%3Cstop offset='1' stop-color='%230a0f1a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Cg stroke='%23ffffff' stroke-opacity='.05' stroke-width='2' fill='none'%3E%3Cpath d='M600 380 L-200 800M600 380 L1400 800M600 380 L350 800M600 380 L850 800'/%3E%3Cpath d='M600 380 L600 800' stroke-dasharray='30 40' stroke-opacity='.08' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat fixed;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+@supports(height:100dvh){:root{--u:min(1px,calc(100dvh / 760),calc(100vw / 360))}}
+html{height:100%}body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='0%25' r='80%25'%3E%3Cstop offset='0' stop-color='%23192a4a'/%3E%3Cstop offset='1' stop-color='%230a0f1a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Cg stroke='%23ffffff' stroke-opacity='.05' stroke-width='2' fill='none'%3E%3Cpath d='M600 380 L-200 800M600 380 L1400 800M600 380 L350 800M600 380 L850 800'/%3E%3Cpath d='M600 380 L600 800' stroke-dasharray='30 40' stroke-opacity='.08' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat fixed;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 #plot{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #plot .t{stroke:#6ea8ff}#plot .d{stroke:#ffb020}
 #plot path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;opacity:.45}
 #plot path.area{stroke:none;opacity:.08}#plot .t.area{fill:#6ea8ff}#plot .d.area{fill:#ffb020}
-#plot text{font:600 calc(13*var(--u)) Barlow,sans-serif;opacity:.6}#plot text.t{fill:#6ea8ff}#plot text.d{fill:#ffb020}
-main{position:relative;height:100%;display:flex;flex-direction:column;gap:calc(16*var(--u));max-width:calc(1100*var(--u));margin:0 auto;padding:calc(24*var(--u)) max(3vw,calc(14*var(--u))) calc(20*var(--u) + env(safe-area-inset-bottom))}
+#plot text{font:600 max(11px,calc(13*var(--u))) Barlow,sans-serif;opacity:.6}#plot text.t{fill:#6ea8ff}#plot text.d{fill:#ffb020}
+main{position:relative;height:100%;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:calc(16*var(--u));max-width:calc(1100*var(--u));margin:0 auto;padding:calc(24*var(--u)) max(3vw,calc(14*var(--u))) calc(20*var(--u) + env(safe-area-inset-bottom))}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:calc(4*var(--u)) calc(24*var(--u))}
 h1{font:700 calc(48*var(--u))/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em}
-header p{margin:0;color:var(--dim);font-size:calc(16*var(--u))}
-kbd{font:600 calc(13*var(--u))/1 Barlow,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:calc(5*var(--u));padding:calc(3*var(--u)) calc(6*var(--u));color:var(--ink)}
-.cluster{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);gap:calc(24*var(--u))}
+header p{margin:0;color:var(--dim);font-size:max(11px,calc(16*var(--u)))}
+kbd{font:600 max(10px,calc(13*var(--u)))/1 Barlow,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:calc(5*var(--u));padding:calc(3*var(--u)) calc(6*var(--u));color:var(--ink)}
+.cluster{flex:1 1 0;min-height:calc(160*var(--u));display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);gap:calc(24*var(--u))}
 .gauge{display:flex;flex-direction:column;min-height:0;background:linear-gradient(#151e30d9,#0d1422d9);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid var(--line);border-radius:calc(28*var(--u));padding:calc(14*var(--u));box-shadow:0 calc(20*var(--u)) calc(50*var(--u)) #0008,inset 0 1px #ffffff12}
 .gauge svg{display:block;flex:1 1 0;min-height:0;width:100%;height:100%}
 .readout{display:flex;align-items:baseline;justify-content:center;gap:calc(8*var(--u));margin-top:calc(-6*var(--u))}
 .num{font:700 calc(60*var(--u))/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.unit{color:var(--dim);white-space:nowrap;font-size:calc(16*var(--u))}
-.sub{text-align:center;color:var(--dim);font-size:calc(14*var(--u));margin-top:calc(4*var(--u));min-height:1.55em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit{color:var(--dim);white-space:nowrap;font-size:max(11px,calc(16*var(--u)))}
+.sub{text-align:center;color:var(--dim);font-size:max(11px,calc(14*var(--u)));margin-top:calc(4*var(--u));min-height:1.3em;line-height:1.3;text-wrap:balance}
 .tick{stroke:var(--ink)}.tick.minor{stroke:var(--dim)}
 .lbl{fill:var(--ink);font:600 11px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central}
 .cap{fill:var(--dim);font:500 10px Barlow,sans-serif;text-anchor:middle}
@@ -41,16 +42,19 @@ kbd{font:600 calc(13*var(--u))/1 Barlow,sans-serif;border:1px solid var(--line);
 .needle line{stroke:var(--needle);stroke-width:3;stroke-linecap:round}
 .hub{fill:#1d2638;stroke:var(--needle);stroke-width:2}
 .controls{display:flex;gap:calc(12*var(--u));flex:none}
-button{font:inherit;font-size:calc(16*var(--u));color:inherit;border-radius:calc(20*var(--u));cursor:pointer}
+button{font:inherit;font-size:max(11px,calc(16*var(--u)));color:inherit;border-radius:calc(20*var(--u));cursor:pointer}
 button:focus-visible{outline:3px solid #6ea8ff;outline-offset:3px}
 #tap{flex:1;height:calc(110*var(--u));background:linear-gradient(#1b2740,#121a2b);border:1px solid var(--line);font:700 calc(32*var(--u))/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .25s,border-color .25s}
-#tap small{display:block;font:400 calc(14*var(--u)) Barlow,sans-serif;color:var(--dim);margin-top:calc(8*var(--u));letter-spacing:0}
+#tap small{display:block;font:400 max(11px,calc(14*var(--u))) Barlow,sans-serif;color:var(--dim);margin-top:calc(8*var(--u));letter-spacing:0}
 #tap.beat{background:#2a3d63;border-color:#6ea8ff;transition:none}
 #reset{min-width:calc(96*var(--u));background:#0d1422d9;border:1px solid var(--line);color:var(--dim)}
 #reset:hover{color:var(--ink)}
-footer{color:var(--dim);font-size:calc(13*var(--u));line-height:1.4;flex:none}
-/* Portrait screens: stack the gauges; the explanation goes to the tooltip. */
-@media(max-aspect-ratio:4/5){.cluster{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,4fr) minmax(0,3fr);gap:calc(12*var(--u))}.num{font-size:calc(48*var(--u))}footer{display:none}}
+footer{color:var(--dim);font-size:max(11px,calc(13*var(--u)));line-height:1.4;flex:none}
+/* Portrait screens stack the gauges; portrait and short screens get the one-line note. */
+footer .short{display:none}
+@media(max-height:320px){footer,header p{display:none}}
+@media(max-aspect-ratio:4/5),(max-height:520px){footer .long{display:none}footer .short{display:inline}}
+@media(max-aspect-ratio:4/5){.cluster{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,4fr) minmax(0,3fr);gap:calc(12*var(--u))}.num{font-size:calc(48*var(--u))}}
 @media(prefers-reduced-motion:reduce){.needle,#tap{transition:none}}
 </style>
 </head>
@@ -76,11 +80,11 @@ footer{color:var(--dim);font-size:calc(13*var(--u));line-height:1.4;flex:none}
   </section>
 
   <div class="controls">
-    <button id="tap" type="button" title="Tempo is the average of your last 8 intervals. Jitter is their standard deviation. A pause of over 2 seconds starts a new measurement.">TAP<small id="tap-sub">Tap at least 3 times</small></button>
+    <button id="tap" type="button">TAP<small id="tap-sub">Tap at least 3 times</small></button>
     <button id="reset" type="button">Reset</button>
   </div>
 
-  <footer>Tempo is the average of your last 8 intervals. Jitter is the standard deviation of those intervals; it is also shown as a share of one beat. A pause of over 2 seconds starts a new measurement.</footer>
+  <footer><span class="long">Tempo is the average of your last 8 intervals. Jitter is the standard deviation of those intervals; it is also shown as a share of one beat. A pause of over 2 seconds starts a new measurement.</span><span class="short">Average of last 8 taps · jitter = standard deviation · 2 s pause restarts</span></footer>
 </main>
 
 <script>
