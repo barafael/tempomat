@@ -1,135 +1,174 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tempomat</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-        
-        html,
-        body {
-            font-family: 'Montserrat', sans-serif !important;
-        }
-        
-        .header {
-            padding: 15px;
-        }
-        
-        .tachopane {
-            width: 50%;
-            float: left;
-            padding: 15px;
-        }
-        
-        .deviationpane {
-            width: 25%;
-            float: left;
-            padding: 15px;
-        }
-        
-        .statuspane {
-            font-size: 2.5em;
-            width: 25%;
-            float: right;
-            padding: 15px;
-        }
-        
-        body {
-            background-color: powderblue;
-        }
-        
-        h1 {
-            color: blue;
-        }
-        
-        p {
-            color: black;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempomat</title>
+<meta name="claude:search" content="Tempomat is a tap-tempo meter: tap the big button or the space bar in time with music and it shows your tempo in beats per minute and how steady your taps are. Two car-style dashboard gauges with sweeping needles sit on a dark instrument-cluster background. Also known as a BPM counter or tap tempo tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm night drive, precise instruments
+   IDEA: a car's instrument cluster (Tempomat = cruise control)
+   PICTURE: two SVG gauges, tachometer for BPM, small dial for steadiness
+   COLOUR/TYPE: deep blue-black cluster, white ticks, signal-red needle; Barlow Condensed numerals
+   LAYOUT: title, gauges side by side (stacked on phones), readouts, one wide tap pad */
+:root{color-scheme:dark;--bg:#0a0f1a;--panel:#111827;--ink:#e8edf5;--dim:#8a97ad;--needle:#ff3b30;--ok:#34c759;--warn:#ffb020;--bad:#ff3b30;--line:#253147}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='0%25' r='80%25'%3E%3Cstop offset='0' stop-color='%23192a4a'/%3E%3Cstop offset='1' stop-color='%230a0f1a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Cg stroke='%23ffffff' stroke-opacity='.05' stroke-width='2' fill='none'%3E%3Cpath d='M600 380 L-200 800M600 380 L1400 800M600 380 L350 800M600 380 L850 800'/%3E%3Cpath d='M600 380 L600 800' stroke-dasharray='30 40' stroke-opacity='.08' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat fixed;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:clamp(12px,3vw,28px)}
+h1{font:700 clamp(32px,6vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em}
+header p{margin:0;color:var(--dim)}
+kbd{font:600 13px/1 Barlow,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 6px;color:var(--ink)}
+.cluster{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(12px,3vw,32px);align-items:end}
+.gauge{background:linear-gradient(#151e30,#0d1422);border:1px solid var(--line);border-radius:28px;padding:clamp(10px,2vw,20px);box-shadow:0 20px 50px #0008,inset 0 1px #ffffff12}
+.gauge svg{display:block;width:100%;height:auto}
+.readout{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:-8px}
+.num{font:700 clamp(40px,7vw,64px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.unit{color:var(--dim);white-space:nowrap}
+.sub{text-align:center;color:var(--dim);font-size:15px;margin-top:4px;min-height:1.55em}
+.tick{stroke:var(--ink)}.tick.minor{stroke:var(--dim)}
+.lbl{fill:var(--ink);font:600 11px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central}
+.cap{fill:var(--dim);font:500 10px Barlow,sans-serif;text-anchor:middle}
+.needle{transform-box:view-box;transform-origin:100px 100px;transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+.needle line{stroke:var(--needle);stroke-width:3;stroke-linecap:round}
+.hub{fill:#1d2638;stroke:var(--needle);stroke-width:2}
+.controls{display:flex;gap:12px;margin-top:clamp(16px,3vw,28px)}
+button{font:inherit;color:inherit;border-radius:20px;cursor:pointer}
+button:focus-visible{outline:3px solid #6ea8ff;outline-offset:3px}
+#tap{flex:1;min-height:clamp(96px,16vw,140px);background:linear-gradient(#1b2740,#121a2b);border:1px solid var(--line);font:700 clamp(24px,4vw,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .25s,border-color .25s}
+#tap small{display:block;font:400 15px Barlow,sans-serif;color:var(--dim);margin-top:8px;letter-spacing:0}
+#tap.beat{background:#2a3d63;border-color:#6ea8ff;transition:none}
+#reset{min-width:96px;background:transparent;border:1px solid var(--line);color:var(--dim)}
+#reset:hover{color:var(--ink)}
+footer{margin-top:24px;color:var(--dim);font-size:14px;max-width:70ch}
+@media(max-width:600px){.cluster{grid-template-columns:minmax(0,1fr)}.controls{position:sticky;bottom:0;margin-inline:-16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0a0f1a00,#0a0f1a 30%)}#reset{min-width:80px}}
+@media(prefers-reduced-motion:reduce){.needle,#tap{transition:none}}
+</style>
 </head>
-
 <body>
-    <div class="header">
-        <h1>Tempomat</h1>
-    </div>
-    <div class="tachopane">
-        <canvas id="tacho" width="400" height="400" data-val="0">No canvas</canvas>
-    </div>
-    <div class="deviationpane">
-        <canvas id="deviationpane" width="200" height="200" data-val="0">No canvas</canvas>
-    </div>
-    <script src="tacho.js"></script>
+<main>
+  <header>
+    <h1>Tempomat</h1>
+    <p>Tap along to the beat: the pad below, or <kbd>Space</kbd>. <kbd>Esc</kbd> resets.</p>
+  </header>
 
- <script type="application/javascript">
-        let getMean = function(data) {
-            return data.reduce(function(a, b) {
-                return Number(a) + Number(b);
-            }) / data.length;
-        };
-        let getSD = function(data) {
-            let m = getMean(data);
-            return Math.sqrt(data.reduce(function(sq, n) {
-                return sq + Math.pow(n - m, 2);
-            }, 0) / (data.length - 1));
-        };
-        let toBPM = function(millis) {
-            let second = millis / 1000;
-            return 60 / second;
-        };
-        var bpmtacho = document.getElementById('tacho');
-        var deviationtacho = document.getElementById('deviationpane');
-        window.onload = function() {
-            tacho(bpmtacho, {
-                "title": "Beats Per Minute",
-                "max": 280,
-                "markInterval": 5,
-                "bigMarkInterval": 20,
-                "redLinePoint": 0.85,
-                "autoScale": false
-            });
-            tacho(deviationtacho, {
-                "title": "Beats Per Minute",
-                "max": 100,
-                "markInterval": 5,
-                "bigMarkInterval": 20,
-                "redLinePoint": 0.85,
-                "autoScale": false
-            });
-            document.getElementById("deviation").innerHTML = 0;
-            document.getElementById("tempo").innerHTML = 0;
-        };
-        var times = [0, 0, 0, 0];
-        var last = Date.now();
-        var index = 0;
-        document.body.onkeyup = function(e) {
-            if (e.keyCode === 32 || e.key === ' ') {
-                document.getElementById("tempo").innerHTML = Date.now() - last;
-                times[index] = Date.now() - last;
-                last = Date.now();
-                if (index < 3) {
-                    index++;
-                } else {
-                    index = 0;
-                }
-                var avg = getMean(times);
-                var bpm = toBPM(avg);
-                bpmtacho.setAttribute('data-val', bpm);
-                let sd = getSD(times);
-                document.getElementById("deviation").innerHTML = Math.min(Math.round(sd), 100);
-                document.getElementById("tempo").innerHTML = Math.round(bpm);
-                deviationtacho.setAttribute('data-val', Math.min(sd, 100));
-            }
-        }
-    </script>
-    <div class="statuspane">
-        <p>Tempo (BPM):</p>
-        <p id="tempo"></p>
-        <p>Standard Deviation (lower is better):</p>
-        <p id="deviation"></p>
+  <section class="cluster">
+    <div class="gauge">
+      <svg id="g-bpm" viewBox="0 0 200 170" role="img" aria-label="Tempo gauge"></svg>
+      <div class="readout"><span class="num" id="bpm">–</span><span class="unit">BPM</span></div>
+      <div class="sub" id="bpm-sub">Tap to start</div>
     </div>
+    <div class="gauge">
+      <svg id="g-sd" viewBox="0 0 200 170" role="img" aria-label="Steadiness gauge"></svg>
+      <div class="readout"><span class="num" id="sd">–</span><span class="unit">ms jitter</span></div>
+      <div class="sub" id="sd-sub">Lower is steadier</div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button id="tap" type="button">TAP<small id="tap-sub">Tap at least 3 times</small></button>
+    <button id="reset" type="button">Reset</button>
+  </div>
+
+  <footer>Tempo is the average of your last 8 intervals. Jitter is the standard deviation of those intervals; it is also shown as a share of one beat. A pause of over 2 seconds starts a new measurement.</footer>
+</main>
+
+<script>
+{
+  const NS = 'http://www.w3.org/2000/svg';
+  const START = -135, SWEEP = 270, C = 100, R = 82;
+  const pt = (deg, r) => { const a = deg * Math.PI / 180; return [C + r * Math.sin(a), C - r * Math.cos(a)]; };
+  const arc = (a0, a1, r) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+
+  // Draws a dial into svg once; returns set(value) which turns the needle.
+  function gauge(svg, { max, major, minor, zones, caption }) {
+    const ang = v => START + SWEEP * Math.min(Math.max(v, 0), max) / max;
+    let s = `<path d="${arc(START, START + SWEEP, R + 6)}" fill="none" stroke="#253147" stroke-width="2"/>`;
+    for (const [from, to, col] of zones) s += `<path d="${arc(ang(from), ang(to), R + 1)}" fill="none" stroke="${col}" stroke-width="5" opacity=".85"/>`;
+    for (let v = 0; v <= max + 1e-9; v += minor) {
+      const big = Math.abs(v / major - Math.round(v / major)) < 1e-9;
+      const [x0, y0] = pt(ang(v), R - (big ? 12 : 6)), [x1, y1] = pt(ang(v), R - 2);
+      s += `<line class="tick${big ? '' : ' minor'}" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke-width="${big ? 2 : 1}"/>`;
+      if (big) { const [lx, ly] = pt(ang(v), R - 24); s += `<text class="lbl" x="${lx}" y="${ly}">${v}</text>`; }
+    }
+    s += `<text class="cap" x="100" y="138">${caption}</text>`;
+    s += `<g class="needle"><line x1="100" y1="112" x2="100" y2="${C - R + 8}"/></g><circle class="hub" cx="100" cy="100" r="7"/>`;
+    svg.innerHTML = s;
+    const needle = svg.querySelector('.needle');
+    const set = v => { needle.style.transform = `rotate(${ang(v)}deg)`; };
+    set(0);
+    return set;
+  }
+
+  const setBpm = gauge(document.getElementById('g-bpm'), {
+    max: 240, major: 20, minor: 5, caption: 'beats per minute',
+    zones: [[200, 240, '#ff3b30']]
+  });
+  const setSd = gauge(document.getElementById('g-sd'), {
+    max: 80, major: 20, minor: 5, caption: 'jitter, ms',
+    zones: [[0, 15, '#34c759'], [15, 40, '#ffb020'], [40, 80, '#ff3b30']]
+  });
+
+  const WINDOW = 8, IDLE = 2000;
+  const $ = id => document.getElementById(id);
+  const tap = $('tap');
+  let taps = [], idleTimer = 0;
+
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const sdev = xs => { const m = mean(xs); return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1)); };
+
+  function render() {
+    const iv = taps.slice(1).map((t, i) => t - taps[i]);
+    const n = taps.length;
+    $('tap-sub').textContent = n === 0 ? 'Tap at least 3 times' : `${n} tap${n > 1 ? 's' : ''}${n < 3 ? ' · keep going' : ''}`;
+    if (iv.length === 0) {
+      setBpm(0); setSd(0);
+      $('bpm').textContent = '–'; $('sd').textContent = '–';
+      $('bpm-sub').textContent = n ? 'Keep tapping' : 'Tap to start';
+      $('sd-sub').textContent = 'Lower is steadier';
+      return;
+    }
+    const m = mean(iv), bpm = 60000 / m;
+    setBpm(bpm);
+    $('bpm').textContent = Math.round(bpm);
+    $('bpm-sub').textContent = `${Math.round(m)} ms per beat`;
+    if (iv.length < 2) { setSd(0); $('sd').textContent = '–'; $('sd-sub').textContent = 'One more tap'; return; }
+    const sd = sdev(iv);
+    setSd(sd);
+    $('sd').textContent = Math.round(sd);
+    const pct = 100 * sd / m;
+    $('sd-sub').textContent = `${pct.toFixed(1)}% of a beat · ${sd < 15 ? 'steady' : sd < 40 ? 'wobbly' : 'all over the place'}`;
+  }
+
+  function onTap(t) {
+    if (taps.length && t - taps[taps.length - 1] > IDLE) taps = [];
+    taps.push(t);
+    if (taps.length > WINDOW + 1) taps.shift();
+    render();
+    tap.classList.add('beat');
+    requestAnimationFrame(() => requestAnimationFrame(() => tap.classList.remove('beat')));
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (taps.length > 1) $('tap-sub').textContent = 'Paused · next tap starts over'; }, IDLE);
+  }
+
+  function reset() { taps = []; clearTimeout(idleTimer); render(); }
+
+  // pointerdown fires on press (not release) and works for mouse, touch and pen.
+  tap.addEventListener('pointerdown', e => { if (e.button === 0) onTap(e.timeStamp); });
+  tap.addEventListener('click', e => e.preventDefault());
+  $('reset').addEventListener('click', reset);
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) onTap(e.timeStamp);
+    } else if (e.key === 'Escape') reset();
+  });
+
+  render();
+}
+</script>
 </body>
-
 </html>
